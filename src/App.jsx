@@ -10,6 +10,7 @@ import AuthorityDashboard from './modules/dashboard/AuthorityDashboard';
 import ImageUpload from './modules/image-upload/ImageUpload';
 import RatePlace from './modules/places/RatePlace';
 import PublicSpaceMap from './modules/places/PublicSpaceMap';
+import SafeRoute from './modules/places/SafeRoute';
 import AdminDashboard from './modules/dashboard/AdminDashboard';
 import ImpactReport from './modules/dashboard/ImpactReport';
 import AuthLayout from './shared/AuthLayout';
@@ -91,7 +92,7 @@ function AppContent() {
   };
 
   const handleNavClick = (view) => {
-    if (['dashboard', 'image-upload', 'rate-place', 'map', 'impact-report'].includes(view) && !currentUser) {
+    if (['dashboard', 'image-upload', 'rate-place', 'map', 'safe-route', 'impact-report'].includes(view) && !currentUser) {
       setCurrentView('login');
       return;
     }
@@ -228,6 +229,9 @@ function AppContent() {
 
           {currentView === 'map' && currentUser?.role === 'citizen' && (
             <PublicSpaceMap />
+          )}
+          {currentView === 'safe-route' && currentUser && (
+            <SafeRoute />
           )}
             </>
           )}

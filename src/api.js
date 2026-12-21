@@ -131,6 +131,16 @@ export const searchPlaces = async (query) => {
   return result.results;
 };
 
+export const getSafeRoutes = async ({ fromLat, fromLng, toLat, toLng }) => {
+  const params = new URLSearchParams({
+    fromLat: String(fromLat),
+    fromLng: String(fromLng),
+    toLat: String(toLat),
+    toLng: String(toLng),
+  });
+  return request(`/routes/safe?${params.toString()}`);
+};
+
 export const createPlace = async (place) => {
   const result = await request('/locations', {
     method: 'POST',

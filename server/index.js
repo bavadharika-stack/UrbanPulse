@@ -13,6 +13,7 @@ const scoreRoutes = require('./routes/scoreRoutes');
 const geocodeRoutes = require('./routes/geocodeRoutes');
 const adminRoutes = require('./routes/adminRoutes');
 const notificationRoutes = require('./routes/notificationRoutes');
+const routingRoutes = require('./routes/routingRoutes');
 const { uploadDirectory } = require('./middleware/reportUpload');
 
 const app = express();
@@ -38,6 +39,7 @@ app.use('/api/scores', scoreRoutes);
 app.use('/api/geocode', geocodeRoutes);
 app.use('/api/admin', adminRoutes);
 app.use('/api/notifications', notificationRoutes);
+app.use('/api/routes', routingRoutes);
 
 // Health check endpoint
 app.get('/api/health', (req, res) => {

@@ -1,6 +1,6 @@
 import React from 'react';
 import {
-  LogIn, UserPlus, LogOut, Menu, Moon, Sun, X, Bell, LayoutDashboard, Map, Star, ClipboardList, Languages,
+  LogIn, UserPlus, LogOut, Menu, Moon, Sun, X, Bell, LayoutDashboard, Map, Star, ClipboardList, Languages, Route,
 } from 'lucide-react';
 import { getNotifications, markNotificationRead } from '../api';
 import { useI18n } from '../i18n/I18nProvider';
@@ -91,6 +91,8 @@ export default function Header({ currentView, currentUser, onNavigate, onLogout,
                     <Map size={17} strokeWidth={1.75} aria-hidden="true" />
                     <span>{t('Map')}</span>
                   </button>
+                  <button type="button" className={`nav-btn ${currentView === 'safe-route' ? 'nav-btn-active' : ''}`}
+                    onClick={() => navigate('safe-route')}><Route size={17} strokeWidth={1.75} aria-hidden="true" /><span>{t('Safe Route')}</span></button>
                   <button
                     type="button"
                     className={`nav-btn ${currentView === 'rate-place' ? 'nav-btn-active' : ''}`}
@@ -107,6 +109,8 @@ export default function Header({ currentView, currentUser, onNavigate, onLogout,
                     onClick={() => navigate('admin-dashboard')}><LayoutDashboard size={17} strokeWidth={1.75} aria-hidden="true" /><span>{t('Admin')}</span></button>
                   <button type="button" className={`nav-btn ${currentView === 'impact-report' ? 'nav-btn-active' : ''}`}
                     onClick={() => navigate('impact-report')}><ClipboardList size={17} strokeWidth={1.75} aria-hidden="true" /><span>{t('Impact Report')}</span></button>
+                  <button type="button" className={`nav-btn ${currentView === 'safe-route' ? 'nav-btn-active' : ''}`}
+                    onClick={() => navigate('safe-route')}><Route size={17} strokeWidth={1.75} aria-hidden="true" /><span>{t('Safe Route')}</span></button>
                 </div>
               )}
               {currentUser.role === 'ngo' && (
@@ -115,6 +119,8 @@ export default function Header({ currentView, currentUser, onNavigate, onLogout,
                     onClick={() => navigate('ngo-dashboard')}><LayoutDashboard size={17} strokeWidth={1.75} aria-hidden="true" /><span>{t('Dashboard')}</span></button>
                   <button type="button" className={`nav-btn ${currentView === 'impact-report' ? 'nav-btn-active' : ''}`}
                     onClick={() => navigate('impact-report')}><ClipboardList size={17} strokeWidth={1.75} aria-hidden="true" /><span>{t('Impact Report')}</span></button>
+                  <button type="button" className={`nav-btn ${currentView === 'safe-route' ? 'nav-btn-active' : ''}`}
+                    onClick={() => navigate('safe-route')}><Route size={17} strokeWidth={1.75} aria-hidden="true" /><span>{t('Safe Route')}</span></button>
                 </div>
               )}
               {currentUser.role === 'authority' && (
@@ -123,6 +129,8 @@ export default function Header({ currentView, currentUser, onNavigate, onLogout,
                     onClick={() => navigate('authority-dashboard')}><LayoutDashboard size={17} strokeWidth={1.75} aria-hidden="true" /><span>{t('Dashboard')}</span></button>
                   <button type="button" className={`nav-btn ${currentView === 'impact-report' ? 'nav-btn-active' : ''}`}
                     onClick={() => navigate('impact-report')}><ClipboardList size={17} strokeWidth={1.75} aria-hidden="true" /><span>{t('Impact Report')}</span></button>
+                  <button type="button" className={`nav-btn ${currentView === 'safe-route' ? 'nav-btn-active' : ''}`}
+                    onClick={() => navigate('safe-route')}><Route size={17} strokeWidth={1.75} aria-hidden="true" /><span>{t('Safe Route')}</span></button>
                 </div>
               )}
               <span className="user-badge">

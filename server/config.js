@@ -11,6 +11,7 @@ const envSchema = z.object({
   FRONTEND_URL: z.string().url().default('http://localhost:3000'),
   GEOCODER_USER_AGENT: z.string().trim().min(10).max(200)
     .default('UrbanPulse/1.0 (civic public-space mapping)'),
+  ROUTING_BASE_URL: z.string().url().default('https://routing.openstreetmap.de/routed-foot'),
   AI_PROVIDER: z.enum(['rules', 'gemini']).default('rules'),
   GEMINI_API_KEY: z.string().default(''),
   DEMO_CITIZEN_PASSWORD: z.string().min(6),
@@ -48,6 +49,7 @@ module.exports = {
     : path.resolve(projectRoot, env.DB_PATH),
   frontendUrl: env.FRONTEND_URL,
   geocoderUserAgent: env.GEOCODER_USER_AGENT,
+  routingBaseUrl: env.ROUTING_BASE_URL,
   aiProvider: env.AI_PROVIDER,
   geminiApiKey: env.GEMINI_API_KEY,
   demoPasswords: {
