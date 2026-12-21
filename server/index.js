@@ -1,5 +1,8 @@
 const express = require('express');
 const cors = require('cors');
+const helmet = require('helmet');
+const fs = require('node:fs');
+const path = require('node:path');
 const config = require('./config');
 const userRepository = require('./db');
 const reportsRepository = require('./db/reports');
@@ -15,10 +18,36 @@ const adminRoutes = require('./routes/adminRoutes');
 const notificationRoutes = require('./routes/notificationRoutes');
 const routingRoutes = require('./routes/routingRoutes');
 const { uploadDirectory } = require('./middleware/reportUpload');
+const { apiRateLimit } = require('./middleware/rateLimits');
 
 const app = express();
+const frontendDirectory = path.resolve(__dirname, '..', 'dist');
+const frontendEntry = path.join(frontendDirectory, 'index.html');
 
 // Middleware
+app.set('trust proxy', 1);
+app.use(helmet({
+  contentSecurityPolicy: {
+    directives: {
+      defaultSrc: ["'self'"],
+      scriptSrc: ["'self'", ...(config.isProduction ? [] : ["'unsafe-eval'"])],
+      styleSrc: ["'self'", "'unsafe-inline'"],
+      imgSrc: [
+        "'self'",
+        'data:',
+        'blob:',
+        'https://tile.openstreetmap.org',
+        'https://*.tile.openstreetmap.org',
+      ],
+      fontSrc: ["'self'", 'data:'],
+      connectSrc: ["'self'", ...(config.isProduction ? [] : ['ws:', 'wss:'])],
+      objectSrc: ["'none'"],
+      baseUri: ["'self'"],
+      formAction: ["'self'"],
+      frameAncestors: ["'none'"],
+    },
+  },
+}));
 app.use(cors({ origin: config.frontendUrl }));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
@@ -30,6 +59,7 @@ app.use('/uploads', express.static(uploadDirectory, {
 }));
 
 // API Routes
+app.use('/api', apiRateLimit);
 app.use('/api/auth', authRoutes);
 app.use('/api/reports', reportRoutes);
 app.use('/api/ngo', ngoRoutes);
@@ -50,7 +80,29 @@ app.get('/api/health', (req, res) => {
   });
 });
 
+if (config.isProduction) {
+  app.use(express.static(frontendDirectory, { index: false }));
+  app.get('*', (req, res, next) => {
+    const requestPath = req.path.toLowerCase();
+    if (requestPath === '/api' || requestPath.startsWith('/api/')
+      || requestPath === '/uploads' || requestPath.startsWith('/uploads/')) {
+      return next();
+    }
+    return res.sendFile(frontendEntry, (error) => {
+      if (error) next(error);
+    });
+  });
+}
+
+app.use((req, res) => {
+  if (req.path.toLowerCase() === '/api' || req.path.toLowerCase().startsWith('/api/')) {
+    return res.status(404).json({ success: false, message: 'API endpoint not found.' });
+  }
+  return res.status(404).json({ success: false, message: 'Resource not found.' });
+});
+
 app.use((error, req, res, next) => {
+  if (res.headersSent) return next(error);
   if (error.code === 'LIMIT_FILE_SIZE') {
     return res.status(413).json({ success: false, message: 'Image must be 5 MB or smaller.' });
   }
@@ -60,15 +112,31 @@ app.use((error, req, res, next) => {
   if (error.code === 'UPLOAD_INVALID_TYPE') {
     return res.status(400).json({ success: false, message: error.message });
   }
-  if (error.status === 404) {
+  if (error.status === 404 || error.code === 'ENOENT') {
     return res.status(404).json({ success: false, message: 'Image not found.' });
+  }
+  if (error.type === 'entity.parse.failed') {
+    return res.status(400).json({ success: false, message: 'Request body must contain valid JSON.' });
   }
   console.error('Unhandled API Error:', error);
   return res.status(500).json({ success: false, message: 'An unexpected server error occurred.' });
 });
 
 const startServer = async () => {
-  if (config.seedDemoAccounts || config.seedDemoData) {
+  if (config.isProduction && !fs.existsSync(frontendEntry)) {
+    throw new Error('Production frontend build not found. Run npm run build before starting the server.');
+  }
+  fs.mkdirSync(uploadDirectory, { recursive: true });
+
+  const seedAccounts = config.isProduction
+    ? config.seedDemoData
+    : config.seedDemoAccounts || config.seedDemoData;
+  if (seedAccounts) {
+    const missingPasswords = ['citizen', 'ngo', 'authority']
+      .filter((role) => !config.demoPasswords[role]);
+    if (missingPasswords.length) {
+      throw new Error(`Demo seeding requires passwords for: ${missingPasswords.join(', ')}.`);
+    }
     await userRepository.seedDemoAccounts();
   }
   if (config.seedDemoData) {
@@ -78,8 +146,8 @@ const startServer = async () => {
     await locationsRepository.seedDemoRatings(demoCitizen.id);
     await locationsRepository.seedDemoScoreHistory();
   }
-  app.listen(config.port, () => {
-    console.log(`[UrbanPulse Server] Running on http://localhost:${config.port}`);
+  app.listen(config.port, '0.0.0.0', () => {
+    console.log(`[UrbanPulse Server] Running on 0.0.0.0:${config.port}`);
   });
 };
 

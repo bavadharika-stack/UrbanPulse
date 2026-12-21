@@ -1,4 +1,5 @@
 const PDFDocument = require('pdfkit');
+const fs = require('node:fs');
 const path = require('node:path');
 const { z } = require('zod');
 const impactRepository = require('../db/impact');
@@ -75,7 +76,9 @@ exports.downloadImpactPdf = (req, res, next) => {
     );
     doc.pipe(res);
     const logoPath = path.join(__dirname, '..', '..', 'public', 'brand', 'logo-full.png');
-    doc.image(logoPath, 48, 38, { fit: [230, 72], align: 'left', valign: 'center' });
+    if (fs.existsSync(logoPath)) {
+      doc.image(logoPath, 48, 38, { fit: [230, 72], align: 'left', valign: 'center' });
+    }
     doc.y = 124;
     doc.fontSize(20).fillColor('#153a43').text('Monthly Impact Report');
     doc.moveDown(0.5);

@@ -1,15 +1,28 @@
 import React, { useState } from 'react';
 import { Button } from './ui';
+import { useI18n } from '../i18n/I18nProvider';
 
 export default function ReportPhotos({ report }) {
+  const { t } = useI18n();
   const [mobilePhoto, setMobilePhoto] = useState('before');
+  const [failedPhotos, setFailedPhotos] = useState({});
   if (!report?.imageUrl) return null;
 
   const hasAfterPhoto = Boolean(report.afterImageUrl);
   const photo = (label, url) => (
     <figure className={`report-photo report-photo-${label.toLowerCase()}`} key={label}>
-      <img src={url} alt={`${label} photo for ${report.title}`} />
-      <figcaption>{label}</figcaption>
+      {failedPhotos[label] ? (
+        <div className="report-photo-placeholder" role="img" aria-label={t('Photo unavailable')}>
+          {t('Photo unavailable')}
+        </div>
+      ) : (
+        <img
+          src={url}
+          alt={`${label} photo for ${report.title}`}
+          onError={() => setFailedPhotos((current) => ({ ...current, [label]: true }))}
+        />
+      )}
+      <figcaption>{t(label)}</figcaption>
     </figure>
   );
 
