@@ -40,6 +40,8 @@ app.use(helmet({
         'https://*.tile.openstreetmap.org',
       ],
       fontSrc: ["'self'", 'data:'],
+      manifestSrc: ["'self'"],
+      workerSrc: ["'self'"],
       connectSrc: ["'self'", ...(config.isProduction ? [] : ['ws:', 'wss:'])],
       objectSrc: ["'none'"],
       baseUri: ["'self'"],
@@ -81,6 +83,19 @@ app.get('/api/health', (req, res) => {
 });
 
 if (config.isProduction) {
+  app.get('/sw.js', (req, res, next) => {
+    res.type('application/javascript');
+    res.set('Cache-Control', 'no-cache');
+    res.sendFile(path.join(frontendDirectory, 'sw.js'), (error) => {
+      if (error) next(error);
+    });
+  });
+  app.get('/manifest.webmanifest', (req, res, next) => {
+    res.type('application/manifest+json');
+    res.sendFile(path.join(frontendDirectory, 'manifest.webmanifest'), (error) => {
+      if (error) next(error);
+    });
+  });
   app.use(express.static(frontendDirectory, { index: false }));
   app.get('*', (req, res, next) => {
     const requestPath = req.path.toLowerCase();
