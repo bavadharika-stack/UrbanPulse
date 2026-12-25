@@ -27,6 +27,8 @@ const frontendEntry = path.join(frontendDirectory, 'index.html');
 // Middleware
 app.set('trust proxy', 1);
 app.use(helmet({
+  // OpenStreetMap tile servers refuse requests that carry no Referer.
+  referrerPolicy: { policy: 'strict-origin-when-cross-origin' },
   contentSecurityPolicy: {
     directives: {
       defaultSrc: ["'self'"],
